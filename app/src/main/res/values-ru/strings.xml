@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recomendations">Рекомендации</string>
+    <string name="noLiked">Пока нет понравившихся треков.\n
+Поставьте отметку «нравится» чему-нибудь — и появятся рекомендации.</string>
+    <string name="searchOnYt">Искать на YouTube…</string>
+    <string name="whatToShow">Что показывать</string>
+    <string name="all">Всё</string>
+    <string name="onlyNewArtists">Только новые исполнители</string>
+    <string name="onlyNewTracks">Только новые треки</string>
+</resources>
