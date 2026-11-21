@@ -8,4 +8,6 @@ Like anything and recommendations will appear.</string>
     <string name="all">All</string>
     <string name="onlyNewArtists">Only new artists</string>
     <string name="onlyNewTracks">Only new tracks</string>
+    <string name="findYourMusic">Find your music</string>
+    <string name="inputTrackOrAuthor">Input track title or author name</string>
 </resources>

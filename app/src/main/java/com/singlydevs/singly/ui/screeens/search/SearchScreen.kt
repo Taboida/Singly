@@ -7,16 +7,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,12 +47,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.singlydevs.singly.R
 import com.singlydevs.singly.models.Track
+import com.singlydevs.singly.ui.common.SearchBar
+import com.singlydevs.singly.ui.common.TrackItem
 import com.singlydevs.singly.ui.common.fadingEdges
-import com.singlydevs.singly.viewmodels.HomeViewModel
+import com.singlydevs.singly.ui.screeens.home.FilterBottomSheetContent
+import com.singlydevs.singly.viewmodels.SearchViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(viewModel: HomeViewModel = viewModel()) {
+fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
@@ -76,45 +82,8 @@ fun SearchScreen(viewModel: HomeViewModel = viewModel()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 12.dp)
     ) {
-        // Search Bar
-        SearchBar(
-            query = query,
-            onQueryChange = viewModel::onSearchQueryChanged,
-            onSearch = { viewModel.search(it) },
-            onClear = viewModel::onClearSearch,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp)
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = stringResource(R.string.recomendations),
-                style = TextStyle(fontWeight = FontWeight.Bold),
-                fontSize = 24.sp
-            )
-
-            IconButton(
-                onClick = { viewModel.openFilterSheet() },
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer // фон бургера
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = "Filters",
-                )
-            }
-        }
-
         val showFilterSheet by viewModel.showFilterSheet.collectAsState()
         val selectedFilter by viewModel.selectedFilter.collectAsState()
 
@@ -142,9 +111,9 @@ fun SearchScreen(viewModel: HomeViewModel = viewModel()) {
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+//        Spacer(modifier = Modifier.height(8.dp))
 
-        if (mockTracks.isNotEmpty()) {
+        if (query.isNotBlank() && query.isNotEmpty()) {
             // Список треков
             LazyColumn(
                 modifier = Modifier
@@ -161,13 +130,32 @@ fun SearchScreen(viewModel: HomeViewModel = viewModel()) {
                 }
             }
         } else {
-            // если нету лайкнутых
+            // если запрос пуст
+            Spacer(modifier = Modifier.fillMaxHeight(0.1f))
+            Icon(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .size(64.dp)
+                    .align(Alignment.CenterHorizontally),
+                imageVector = Icons.Default.Search,
+                contentDescription = null,
+                tint = Color.Gray
+            )
             Spacer(modifier = Modifier.height(36.dp))
             Text(
                 modifier = Modifier
+                    .fillMaxWidth(),
+                text = stringResource(R.string.findYourMusic),
+                textAlign = TextAlign.Center,
+                fontSize = 20.sp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                modifier = Modifier
                     .fillMaxWidth()
-                    .alpha(0.6f),
-                text = stringResource(R.string.noLiked),
+                ,
+                color = Color.Gray,
+                text = stringResource(R.string.inputTrackOrAuthor),
                 textAlign = TextAlign.Center,
                 fontSize = 15.sp
             )

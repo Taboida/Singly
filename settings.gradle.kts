@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Singly"
 include(":app")
- 
+include(":data")

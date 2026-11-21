@@ -8,4 +8,6 @@
     <string name="all">Всё</string>
     <string name="onlyNewArtists">Только новые исполнители</string>
     <string name="onlyNewTracks">Только новые треки</string>
+    <string name="findYourMusic">Найдите свою музыку</string>
+    <string name="inputTrackOrAuthor">Введите название трека или имя автора</string>
 </resources>

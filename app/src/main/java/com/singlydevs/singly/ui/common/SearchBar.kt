@@ -1,4 +1,4 @@
-package com.singlydevs.singly.ui.screeens.search
+package com.singlydevs.singly.ui.common
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape

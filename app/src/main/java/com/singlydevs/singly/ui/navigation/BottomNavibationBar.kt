@@ -13,20 +13,22 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.singlydevs.singly.ui.screeens.Screen
+import com.singlydevs.singly.viewmodels.SearchViewModel
 
-fun NavHostController.navigateTo(route: String) {
-    navigate(route) {
+fun NavHostController.navigateTo(screen: Screen, viewModel: SearchViewModel) {
+    viewModel.updateTransitionDirection(screen)
+    navigate(screen.route) {
         popUpTo(graph.findStartDestination().id) {
             saveState = true
         }
         launchSingleTop = true
         restoreState = true
     }
+    viewModel.currentDestination.value = screen
 }
 
 @Composable
-fun BottomNavBar(navController: NavHostController) {
+fun BottomNavBar(navController: NavHostController, viewModel: SearchViewModel) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
@@ -37,7 +39,7 @@ fun BottomNavBar(navController: NavHostController) {
         // Home
         NavigationBarItem(
             selected = currentRoute == Screen.Home.route,
-            onClick = { navController.navigateTo(Screen.Home.route) },
+            onClick = { navController.navigateTo(Screen.Home, viewModel) },
             icon = {
                 Icon(
                     imageVector = Icons.Outlined.Home,
@@ -49,7 +51,7 @@ fun BottomNavBar(navController: NavHostController) {
         // Search
         NavigationBarItem(
             selected = currentRoute == Screen.Search.route,
-            onClick = { navController.navigateTo(Screen.Search.route) },
+            onClick = { navController.navigateTo(Screen.Search, viewModel) },
             icon = {
                 Icon(
                     imageVector = Icons.Outlined.Search,
@@ -61,7 +63,7 @@ fun BottomNavBar(navController: NavHostController) {
         // Library
         NavigationBarItem(
             selected = currentRoute == Screen.Library.route,
-            onClick = { navController.navigateTo(Screen.Library.route) },
+            onClick = { navController.navigateTo(Screen.Library, viewModel) },
             icon = {
                 Icon(
                     imageVector = Icons.Outlined.LibraryMusic,
@@ -73,7 +75,7 @@ fun BottomNavBar(navController: NavHostController) {
         // Profile
         NavigationBarItem(
             selected = currentRoute == Screen.Profile.route,
-            onClick = { navController.navigateTo(Screen.Profile.route) },
+            onClick = { navController.navigateTo(Screen.Profile, viewModel) },
             icon = {
                 Icon(
                     imageVector = Icons.Outlined.Person,
