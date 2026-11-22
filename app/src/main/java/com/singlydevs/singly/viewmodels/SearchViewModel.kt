@@ -1,12 +1,19 @@
 package com.singlydevs.singly.viewmodels
 
+import android.util.Log
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.singlydevs.data.repository.YtRepository
 import com.singlydevs.singly.models.Track
 import com.singlydevs.singly.ui.navigation.Screen
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import kotlin.time.measureTimedValue
 
 enum class RecommendationFilter {
     ALL,
@@ -14,7 +21,10 @@ enum class RecommendationFilter {
     ONLY_NEW_TRACKS
 }
 
-class SearchViewModel : ViewModel() {
+@HiltViewModel
+class SearchViewModel @Inject constructor(
+    private val ytRepository: YtRepository
+) : ViewModel() {
 
     val currentDestination: MutableStateFlow<Screen> = MutableStateFlow(Screen.Search)
     val searchQuery = MutableStateFlow("")
@@ -37,6 +47,19 @@ class SearchViewModel : ViewModel() {
         // обновляем query и запускаем поиск
         searchQuery.value = query
         search(query)
+    }
+
+    fun getBestAudioUrl(youtubeUrl: String) {
+        viewModelScope.launch {
+            try {
+                val timedResult = measureTimedValue {
+                    ytRepository.getBestAudioUrl(youtubeUrl) ?: "null"
+                }
+                Log.d("TEST", "Скорость выполнения метода: ${timedResult.duration}, Ссылка на аудио: ${timedResult.value}")
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
     fun search(query: String) {

@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -36,7 +37,9 @@ import com.singlydevs.singly.ui.screeens.profile.ProfileScreen
 import com.singlydevs.singly.ui.screeens.search.SearchScreen
 import com.singlydevs.singly.ui.theme.SinglyTheme
 import com.singlydevs.singly.viewmodels.SearchViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +47,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SinglyTheme {
                 val navController = rememberNavController()
-                val viewModel: SearchViewModel = viewModel()
+                val viewModel: SearchViewModel = hiltViewModel()
                 Scaffold(
                     topBar = {
                         val currentDestination by viewModel.currentDestination.collectAsStateWithLifecycle()
