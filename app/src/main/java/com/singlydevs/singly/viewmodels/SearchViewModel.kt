@@ -8,11 +8,23 @@ import com.singlydevs.data.repository.YtRepository
 import com.singlydevs.singly.models.Track
 import com.singlydevs.singly.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.collections.emptyList
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.measureTimedValue
 
 enum class RecommendationFilter {
@@ -27,14 +39,14 @@ class SearchViewModel @Inject constructor(
 ) : ViewModel() {
 
     val currentDestination: MutableStateFlow<Screen> = MutableStateFlow(Screen.Search)
-    val searchQuery = MutableStateFlow("")
     private val _tracks = MutableStateFlow<List<Track>>(emptyList())
     val tracks: StateFlow<List<Track>> = _tracks.asStateFlow()
-    private val _likedTracks = MutableStateFlow<List<Track>>(emptyList())
+    private val _likedTracks = MutableStateFlow<List<Track>>(emptyList()) // TODO: реализовать
     val likedTracks: StateFlow<List<Track>> = _tracks.asStateFlow()
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
     val transitionDirection = MutableStateFlow(AnimatedContentTransitionScope.SlideDirection.Left)
+    val isSearching = MutableStateFlow(false) // Ищет ли сейчас пользователь, типо смотрит треки или вбивает запрос
 
     fun updateTransitionDirection(newDestination: Screen) {
         transitionDirection.value = if (newDestination.position > currentDestination.value.position)
@@ -43,10 +55,30 @@ class SearchViewModel @Inject constructor(
             AnimatedContentTransitionScope.SlideDirection.Right
     }
 
-    fun onSearchQueryChanged(query: String) {
-        // обновляем query и запускаем поиск
-        searchQuery.value = query
-        search(query)
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    val suggestions: StateFlow<List<String>> = _searchQuery
+        .debounce(300L.milliseconds) // Ждем 300 мс после последнего нажатия клавиши
+        .map { it.trim() }
+        .distinctUntilChanged() // Не делаем запрос, если текст не изменился (например, добавили пробел)
+        .flatMapLatest { query ->
+            // flatMapLatest автоматически отменит старый запрос в сеть, если пришел новый текст
+            if (query.length < 2) {
+                flowOf(emptyList())
+            } else {
+                flow { emit(ytRepository.getSuggestions(query)) }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    fun onQueryChanged(newQuery: String) {
+        _searchQuery.value = newQuery
     }
 
     fun getBestAudioUrl(youtubeUrl: String) {
@@ -75,7 +107,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onClearSearch() {
-        searchQuery.value = ""
+        _searchQuery.value = ""
         // TODO: хз надо ли в таком случае менять результаты последнего поиска
     }
 

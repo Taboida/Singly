@@ -3,6 +3,7 @@ package com.singlydevs.singly.ui.common
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -14,7 +15,9 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.singlydevs.singly.R
@@ -27,6 +30,7 @@ fun SearchBar(
     onSearch: (String) -> Unit,
     onClear: () -> Unit
 ) {
+    val focusManager = LocalFocusManager.current
     TextField(
         value = query,
         onValueChange = onQueryChange,
@@ -69,7 +73,12 @@ fun SearchBar(
         singleLine = true,
         shape = RoundedCornerShape(24.dp),
         keyboardActions = KeyboardActions(
-            onSearch = { onSearch(query) }
-        )
+            onSearch = {
+                onSearch(query)
+                focusManager.clearFocus()
+            }
+        ),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+
     )
 }
