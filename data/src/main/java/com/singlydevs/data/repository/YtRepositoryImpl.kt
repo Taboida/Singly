@@ -1,13 +1,12 @@
 package com.singlydevs.data.repository
 
-import android.text.Html
 import android.util.Log
-import android.view.inputmethod.InlineSuggestion
 import androidx.core.text.HtmlCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.downloader.Downloader
+import org.schabi.newpipe.extractor.search.SearchInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import javax.inject.Inject
 
@@ -45,11 +44,28 @@ internal class YtRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun searchVideos(query: String): List<StreamInfoItem> = withContext(Dispatchers.IO) {
-        val searchExtractor = ServiceList.YouTube.getSearchExtractor(query)
-        searchExtractor.fetchPage()
+//    override suspend fun searchVideos(query: String): List<StreamInfoItem> = withContext(Dispatchers.IO) {
+//        val searchExtractor = ServiceList.YouTube.getSearchExtractor(query)
+//        searchExtractor.fetchPage()
+//
+//        // Фильтруем только видео (поиск также возвращает каналы и плейлисты)
+//        searchExtractor.initialPage.items.filterIsInstance<StreamInfoItem>()
+//    }
 
-        // Фильтруем только видео (поиск также возвращает каналы и плейлисты)
-        searchExtractor.initialPage.items.filterIsInstance<StreamInfoItem>()
+    override suspend fun searchVideos(query: String): List<StreamInfoItem> = withContext(Dispatchers.IO) {
+        val youtubeService = ServiceList.YouTube // или NewPipe.getService(0)
+
+        // Фильтруем выдачу, чтобы искать только видео (без каналов и плейлистов)
+        val searchQueryHandler = youtubeService.searchQHFactory.fromQuery(
+            query,
+            listOf("videos"),
+            ""
+        )
+
+        // Получаем первую страницу результатов
+        val searchInfo = SearchInfo.getInfo(youtubeService, searchQueryHandler)
+
+        // В relatedItems лежат InfoItem, приводим их к StreamInfoItem (видео)
+        searchInfo.relatedItems.filterIsInstance<StreamInfoItem>()
     }
 }

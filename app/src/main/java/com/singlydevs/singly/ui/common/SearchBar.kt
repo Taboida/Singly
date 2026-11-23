@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.singlydevs.singly.R
+import com.singlydevs.singly.viewmodels.SearchViewModel
 
 @Composable
 fun SearchBar(
@@ -28,9 +29,11 @@ fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
-    onClear: () -> Unit
+    onClear: () -> Unit,
+    viewModel: SearchViewModel
 ) {
     val focusManager = LocalFocusManager.current
+    viewModel.clearSearchTxtFldFocus = { focusManager.clearFocus() }
     TextField(
         value = query,
         onValueChange = onQueryChange,
@@ -74,8 +77,8 @@ fun SearchBar(
         shape = RoundedCornerShape(24.dp),
         keyboardActions = KeyboardActions(
             onSearch = {
-                onSearch(query)
                 focusManager.clearFocus()
+                onSearch(query)
             }
         ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

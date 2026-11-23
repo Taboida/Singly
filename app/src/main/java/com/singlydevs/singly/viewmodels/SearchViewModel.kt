@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.singlydevs.data.repository.YtRepository
 import com.singlydevs.singly.models.Track
+import com.singlydevs.singly.ui.common.formatDuration
 import com.singlydevs.singly.ui.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,7 +43,7 @@ class SearchViewModel @Inject constructor(
     private val _tracks = MutableStateFlow<List<Track>>(emptyList())
     val tracks: StateFlow<List<Track>> = _tracks.asStateFlow()
     private val _likedTracks = MutableStateFlow<List<Track>>(emptyList()) // TODO: реализовать
-    val likedTracks: StateFlow<List<Track>> = _tracks.asStateFlow()
+    val likedTracks: StateFlow<List<Track>> = _likedTracks.asStateFlow()
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
     val transitionDirection = MutableStateFlow(AnimatedContentTransitionScope.SlideDirection.Left)
@@ -94,8 +95,23 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    var clearSearchTxtFldFocus: (() -> Unit)? = null
+
     fun search(query: String) {
-        // TODO: сетевой запрос / поиск
+        viewModelScope.launch {
+            isSearching.value = false
+            _isLoading.value = true
+            val videos = ytRepository.searchVideos(query)
+            _isLoading.value = false
+            _tracks.value = videos.map {
+                Track(
+                    title = it.name,
+                    artist = it.uploaderName,
+                    duration = it.duration.formatDuration(),
+                    thumbnailUrl = it.thumbnails.firstOrNull()?.url
+                )
+            }
+        }
     }
 
     fun onTrackClick(track: Track) {

@@ -11,8 +11,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 fun Modifier.fadingEdges(
-    top: Dp = 32.dp,
-    bottom: Dp = 32.dp
+    top: Dp = 24.dp,
+    bottom: Dp = 24.dp
 ): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {

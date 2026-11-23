@@ -1,6 +1,7 @@
 package com.singlydevs.singly.ui.screeens.search
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -56,7 +58,6 @@ import kotlin.time.Duration.Companion.milliseconds
 fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
-    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
 //    // TODO: удалить. Это чисто для теста
 //    LaunchedEffect(Unit) {
@@ -128,8 +129,13 @@ fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 items(suggestions) { suggestion ->
+                    // Подсказка
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            viewModel.onQueryChanged(suggestion)
+                            viewModel.clearSearchTxtFldFocus?.invoke()
+                            viewModel.search(suggestion)
+                        },
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
@@ -152,19 +158,31 @@ fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
             }
         } else {
             if (query.isNotBlank() && query.isNotEmpty()) {
-                // Список треков
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .fadingEdges(),
-                    contentPadding = PaddingValues(vertical = 8.dp)
-                ) {
-                    items(tracks, key = { it.id }) { track ->
-                        TrackItem(
-                            track = track,
-                            onClick = { viewModel.onTrackClick(track) },
-                            onMoreClick = { viewModel.onMoreClick(track) }
-                        )
+                val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+                if (isLoading) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(48.dp))
+                        Spacer(modifier = Modifier.fillMaxHeight(0.1f))
+                    }
+                } else {
+//                    Spacer(modifier = Modifier.height(16.dp))
+                    // Список треков
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .fadingEdges(),
+                        contentPadding = PaddingValues(vertical = 8.dp)
+                    ) {
+                        items(tracks) { track ->
+                            TrackItem(
+                                track = track,
+                                onClick = { viewModel.onTrackClick(track) },
+                                onMoreClick = { viewModel.onMoreClick(track) }
+                            )
+                        }
                     }
                 }
             } else {
@@ -181,17 +199,14 @@ fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
                 )
                 Spacer(modifier = Modifier.height(36.dp))
                 Text(
-                    modifier = Modifier
-                        .fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     text = stringResource(R.string.findYourMusic),
                     textAlign = TextAlign.Center,
                     fontSize = 20.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                    ,
+                    modifier = Modifier.fillMaxWidth(),
                     color = Color.Gray,
                     text = stringResource(R.string.inputTrackOrAuthor),
                     textAlign = TextAlign.Center,

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.singlydevs.singly.R
 import com.singlydevs.singly.models.Track
+import com.singlydevs.singly.ui.screeens.search.MusicImage
 
 @Composable
 fun TrackItem(
@@ -54,10 +55,14 @@ fun TrackItem(
         ) {
             // Здесь обычно AsyncImage (Coil)
             // Пока просто цветной placeholder
-            Image(
-                painter = painterResource(R.drawable.sneg),
-                contentDescription = null
-            )
+//            Image(
+//                painter = painterResource(R.drawable.nota),
+//                contentDescription = null
+//            )
+
+            if (track.thumbnailUrl != null) {
+                MusicImage(imageUrl = track.thumbnailUrl)
+            }
         }
         Spacer(modifier = Modifier.width(12.dp))
 

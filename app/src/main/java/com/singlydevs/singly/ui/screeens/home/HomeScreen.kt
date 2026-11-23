@@ -121,7 +121,7 @@ fun HomeScreen(viewModel: SearchViewModel = viewModel()) {
                     .fadingEdges(),
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
-                items(likedTracks, key = { it.id }) { track ->
+                items(likedTracks) { track ->
                     TrackItem(
                         track = track,
                         onClick = { viewModel.onTrackClick(track) },
