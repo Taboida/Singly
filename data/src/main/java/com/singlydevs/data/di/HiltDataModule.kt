@@ -8,7 +8,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
-import okhttp3.brotli.BrotliInterceptor
 import org.schabi.newpipe.extractor.downloader.Downloader
 import javax.inject.Singleton
 

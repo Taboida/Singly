@@ -27,35 +27,31 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.singlydevs.singly.R
-import com.singlydevs.singly.models.Track
 import com.singlydevs.singly.ui.common.TrackItem
 import com.singlydevs.singly.ui.common.fadingEdges
 import com.singlydevs.singly.ui.screeens.home.FilterBottomSheetContent
+import com.singlydevs.singly.viewmodels.PlayerViewModel
 import com.singlydevs.singly.viewmodels.SearchViewModel
-import kotlinx.coroutines.delay
-import kotlin.random.Random
-import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
+fun SearchScreen(
+    viewModel: SearchViewModel,
+    playerViewModel: PlayerViewModel
+) {
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
 
@@ -85,16 +81,14 @@ fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
 //        )
 //    }
 
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = 4.dp)
     ) {
         val showFilterSheet by viewModel.showFilterSheet.collectAsState()
         val selectedFilter by viewModel.selectedFilter.collectAsState()
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
         if (showFilterSheet) {
             ModalBottomSheet(
                 onDismissRequest = { viewModel.closeFilterSheet() },
@@ -168,19 +162,25 @@ fun SearchScreen(viewModel: SearchViewModel = viewModel()) {
                         Spacer(modifier = Modifier.fillMaxHeight(0.1f))
                     }
                 } else {
-//                    Spacer(modifier = Modifier.height(16.dp))
                     // Список треков
+                    val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
+                            .padding(horizontal = 6.dp)
                             .fadingEdges(),
                         contentPadding = PaddingValues(vertical = 8.dp)
                     ) {
+                        item {
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
                         items(tracks) { track ->
                             TrackItem(
                                 track = track,
-                                onClick = { viewModel.onTrackClick(track) },
-                                onMoreClick = { viewModel.onMoreClick(track) }
+                                onClick = { playerViewModel.playAudio(track) },
+                                onMoreClick = { viewModel.onMoreClick(track) },
+                                isCurrentTrack = track == currentTrack
                             )
                         }
                     }

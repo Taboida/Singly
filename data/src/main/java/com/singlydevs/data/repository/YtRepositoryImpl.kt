@@ -13,15 +13,15 @@ import javax.inject.Inject
 internal class YtRepositoryImpl @Inject constructor(
     private val downloader: Downloader
 ) : YtRepository {
-    override suspend fun getBestAudioUrl(youtubeUrl: String): String? = withContext(Dispatchers.IO) {
+    override suspend fun getBestAudioUrl(youtubeUrl: String): String = withContext(Dispatchers.IO) {
         // Получаем экстрактор для YouTube и парсим страницу
         val extractor = ServiceList.YouTube.getStreamExtractor(youtubeUrl)
         extractor.fetchPage()
 
         // Берем список аудиопотоков и выбираем с лучшим битрейтом
-        val bestAudio = extractor.audioStreams.maxByOrNull { it.averageBitrate }
+        val bestAudio = extractor.audioStreams.maxByOrNull { it.averageBitrate } ?: extractor.audioStreams.first()
 
-        return@withContext bestAudio?.content // Прямая ссылка на аудиофайл
+        return@withContext bestAudio.content // Прямая ссылка на аудиофайл
     }
 
     private fun decodeSuggestion(rawSuggestion: String): String {
@@ -43,14 +43,6 @@ internal class YtRepositoryImpl @Inject constructor(
             emptyList() // При сбое сети просто не показываем подсказки
         }
     }
-
-//    override suspend fun searchVideos(query: String): List<StreamInfoItem> = withContext(Dispatchers.IO) {
-//        val searchExtractor = ServiceList.YouTube.getSearchExtractor(query)
-//        searchExtractor.fetchPage()
-//
-//        // Фильтруем только видео (поиск также возвращает каналы и плейлисты)
-//        searchExtractor.initialPage.items.filterIsInstance<StreamInfoItem>()
-//    }
 
     override suspend fun searchVideos(query: String): List<StreamInfoItem> = withContext(Dispatchers.IO) {
         val youtubeService = ServiceList.YouTube // или NewPipe.getService(0)

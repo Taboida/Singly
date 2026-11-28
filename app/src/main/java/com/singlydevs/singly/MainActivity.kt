@@ -4,30 +4,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -40,6 +29,7 @@ import com.singlydevs.singly.ui.screeens.library.LibraryScreen
 import com.singlydevs.singly.ui.screeens.profile.ProfileScreen
 import com.singlydevs.singly.ui.screeens.search.SearchScreen
 import com.singlydevs.singly.ui.theme.SinglyTheme
+import com.singlydevs.singly.viewmodels.PlayerViewModel
 import com.singlydevs.singly.viewmodels.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.update
@@ -52,39 +42,41 @@ class MainActivity : ComponentActivity() {
         setContent {
             SinglyTheme {
                 val navController = rememberNavController()
-                val viewModel: SearchViewModel = hiltViewModel()
+                val searchViewModel: SearchViewModel = hiltViewModel()
                 Scaffold(
                     topBar = {
-                        val currentDestination by viewModel.currentDestination.collectAsStateWithLifecycle()
+                        val currentDestination by searchViewModel.currentDestination.collectAsStateWithLifecycle()
                         if (currentDestination != Screen.Library && currentDestination != Screen.Profile) {
-                            val query by viewModel.searchQuery.collectAsStateWithLifecycle()
-                            val isSearching by viewModel.isSearching.collectAsStateWithLifecycle()
+                            val query by searchViewModel.searchQuery.collectAsStateWithLifecycle()
+                            val isSearching by searchViewModel.isSearching.collectAsStateWithLifecycle()
                             SearchBar(
                                 query = query,
-                                onQueryChange = { viewModel.onQueryChanged(it) },
+                                onQueryChange = { searchViewModel.onQueryChanged(it) },
                                 onSearch = {
-                                    viewModel.search(it)
+                                    searchViewModel.search(it)
                                 },
-                                onClear = viewModel::onClearSearch,
+                                onClear = searchViewModel::onClearSearch,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .statusBarsPadding()
-                                    .padding(start = 12.dp, end = 12.dp)
+                                    .padding(start = 12.dp, end = 12.dp, top = 12.dp)
                                     .onFocusChanged { focusState ->
                                         val nowFocused = focusState.isFocused
                                         if (nowFocused && !isSearching) {
-                                            navController.navigateTo(Screen.Search, viewModel)
+                                            navController.navigateTo(Screen.Search, searchViewModel)
                                         }
-                                        viewModel.isSearching.update { nowFocused }
+                                        searchViewModel.isSearching.update { nowFocused }
                                     },
-                                viewModel = viewModel
+                                viewModel = searchViewModel
                             )
                         }
                     },
-                    bottomBar = { BottomNavBar(navController, viewModel) },
+                    bottomBar = { BottomNavBar(navController, searchViewModel) },
                 ) { padding ->
-                    val transitionDirection by viewModel.transitionDirection.collectAsStateWithLifecycle()
+                    val transitionDirection by searchViewModel.transitionDirection.collectAsStateWithLifecycle()
                     val animationSpec: FiniteAnimationSpec<IntOffset> = tween(300)
+                    val playerViewModel: PlayerViewModel = hiltViewModel()
+                    playerViewModel.connect(this)
                     NavHost(
                         navController = navController,
                         startDestination = Screen.Search.route,
@@ -117,8 +109,8 @@ class MainActivity : ComponentActivity() {
 //                            )
 //                        }
                     ) {
-                        composable(Screen.Home.route) { HomeScreen(viewModel) }
-                        composable(Screen.Search.route) { SearchScreen(viewModel) }
+                        composable(Screen.Home.route) { HomeScreen(searchViewModel, playerViewModel) }
+                        composable(Screen.Search.route) { SearchScreen(searchViewModel, playerViewModel) }
                         composable(Screen.Library.route) { LibraryScreen() }
                         composable(Screen.Profile.route) { ProfileScreen() }
                     }

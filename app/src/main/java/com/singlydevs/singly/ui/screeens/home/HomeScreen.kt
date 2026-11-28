@@ -28,12 +28,12 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,24 +41,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.singlydevs.singly.R
-import com.singlydevs.singly.models.Track
-import com.singlydevs.singly.ui.common.SearchBar
 import com.singlydevs.singly.ui.common.TrackItem
 import com.singlydevs.singly.ui.common.fadingEdges
+import com.singlydevs.singly.viewmodels.PlayerViewModel
 import com.singlydevs.singly.viewmodels.SearchViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(viewModel: SearchViewModel = viewModel()) {
-    val likedTracks by viewModel.likedTracks.collectAsStateWithLifecycle()
-    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle() // можно в будущем обрабатывать
+fun HomeScreen(
+    searchViewModel: SearchViewModel,
+    playerViewModel: PlayerViewModel
+) {
+    val likedTracks by searchViewModel.likedTracks.collectAsStateWithLifecycle()
+    val isLoading by searchViewModel.isLoading.collectAsStateWithLifecycle() // можно в будущем обрабатывать
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 24.dp)
+            .padding(horizontal = 4.dp, vertical = 24.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -72,7 +73,7 @@ fun HomeScreen(viewModel: SearchViewModel = viewModel()) {
             )
 
             IconButton(
-                onClick = { viewModel.openFilterSheet() },
+                onClick = { searchViewModel.openFilterSheet() },
                 colors = IconButtonDefaults.iconButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer // фон бургера
                 )
@@ -84,14 +85,14 @@ fun HomeScreen(viewModel: SearchViewModel = viewModel()) {
             }
         }
 
-        val showFilterSheet by viewModel.showFilterSheet.collectAsState()
-        val selectedFilter by viewModel.selectedFilter.collectAsState()
+        val showFilterSheet by searchViewModel.showFilterSheet.collectAsState()
+        val selectedFilter by searchViewModel.selectedFilter.collectAsState()
 
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
         if (showFilterSheet) {
             ModalBottomSheet(
-                onDismissRequest = { viewModel.closeFilterSheet() },
+                onDismissRequest = { searchViewModel.closeFilterSheet() },
                 sheetState = sheetState,
                 dragHandle = {
                     Box(
@@ -106,26 +107,30 @@ fun HomeScreen(viewModel: SearchViewModel = viewModel()) {
             ) {
                 FilterBottomSheetContent(
                     selectedFilter = selectedFilter,
-                    onFilterSelected = { viewModel.selectFilter(it) }
+                    onFilterSelected = { searchViewModel.selectFilter(it) }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
+        val context = LocalContext.current
         if (likedTracks.isNotEmpty()) {
+            val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
             // Список треков
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
+                    .padding(horizontal = 6.dp)
                     .fadingEdges(),
                 contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 items(likedTracks) { track ->
                     TrackItem(
                         track = track,
-                        onClick = { viewModel.onTrackClick(track) },
-                        onMoreClick = { viewModel.onMoreClick(track) }
+                        onClick = { playerViewModel.playAudio(track) },
+                        onMoreClick = { searchViewModel.onMoreClick(track) },
+                        isCurrentTrack = track == currentTrack
                     )
                 }
             }

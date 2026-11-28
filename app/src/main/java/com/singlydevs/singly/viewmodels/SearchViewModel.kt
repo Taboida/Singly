@@ -1,6 +1,5 @@
 package com.singlydevs.singly.viewmodels
 
-import android.util.Log
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,9 +23,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.collections.emptyList
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.measureTimedValue
 
 enum class RecommendationFilter {
     ALL,
@@ -38,16 +35,20 @@ enum class RecommendationFilter {
 class SearchViewModel @Inject constructor(
     private val ytRepository: YtRepository
 ) : ViewModel() {
-
     val currentDestination: MutableStateFlow<Screen> = MutableStateFlow(Screen.Search)
-    private val _tracks = MutableStateFlow<List<Track>>(emptyList())
-    val tracks: StateFlow<List<Track>> = _tracks.asStateFlow()
-    private val _likedTracks = MutableStateFlow<List<Track>>(emptyList()) // TODO: реализовать
-    val likedTracks: StateFlow<List<Track>> = _likedTracks.asStateFlow()
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
     val transitionDirection = MutableStateFlow(AnimatedContentTransitionScope.SlideDirection.Left)
     val isSearching = MutableStateFlow(false) // Ищет ли сейчас пользователь, типо смотрит треки или вбивает запрос
+
+    private val _tracks = MutableStateFlow<List<Track>>(emptyList())
+    val tracks: StateFlow<List<Track>> = _tracks.asStateFlow()
+
+    private val _likedTracks = MutableStateFlow<List<Track>>(emptyList()) // TODO: реализовать
+    val likedTracks: StateFlow<List<Track>> = _likedTracks.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+
 
     fun updateTransitionDirection(newDestination: Screen) {
         transitionDirection.value = if (newDestination.position > currentDestination.value.position)
@@ -82,19 +83,6 @@ class SearchViewModel @Inject constructor(
         _searchQuery.value = newQuery
     }
 
-    fun getBestAudioUrl(youtubeUrl: String) {
-        viewModelScope.launch {
-            try {
-                val timedResult = measureTimedValue {
-                    ytRepository.getBestAudioUrl(youtubeUrl) ?: "null"
-                }
-                Log.d("TEST", "Скорость выполнения метода: ${timedResult.duration}, Ссылка на аудио: ${timedResult.value}")
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-    }
-
     var clearSearchTxtFldFocus: (() -> Unit)? = null
 
     fun search(query: String) {
@@ -108,14 +96,11 @@ class SearchViewModel @Inject constructor(
                     title = it.name,
                     artist = it.uploaderName,
                     duration = it.duration.formatDuration(),
+                    ytVideoUrl = it.url,
                     thumbnailUrl = it.thumbnails.firstOrNull()?.url
                 )
             }
         }
-    }
-
-    fun onTrackClick(track: Track) {
-        // TODO: открыть плеер / детали
     }
 
     fun onMoreClick(track: Track) {

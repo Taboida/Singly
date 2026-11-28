@@ -31,7 +31,6 @@ dependencies {
     // net
     implementation(libs.newpipeextractor)
     implementation(libs.okhttp)
-    implementation(libs.okhttp.brotli)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
