@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.singlydevs.singly.R
 import com.singlydevs.singly.ui.common.TrackItem
+import com.singlydevs.singly.ui.common.TracksList
 import com.singlydevs.singly.ui.common.fadingEdges
 import com.singlydevs.singly.viewmodels.PlayerViewModel
 import com.singlydevs.singly.viewmodels.SearchViewModel
@@ -116,24 +117,20 @@ fun HomeScreen(
 
         val context = LocalContext.current
         if (likedTracks.isNotEmpty()) {
-            val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
             // Список треков
-            LazyColumn(
+            val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
+            val mediaController by playerViewModel.mediaController.collectAsStateWithLifecycle()
+            TracksList(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 6.dp)
                     .fadingEdges(),
-                contentPadding = PaddingValues(vertical = 8.dp)
-            ) {
-                items(likedTracks) { track ->
-                    TrackItem(
-                        track = track,
-                        onClick = { playerViewModel.playAudio(track) },
-                        onMoreClick = { searchViewModel.onMoreClick(track) },
-                        isCurrentTrack = track == currentTrack
-                    )
-                }
-            }
+                tracks = likedTracks,
+                onItemClick = { track -> playerViewModel.playAudio(track) },
+                onMoreClick = { track -> searchViewModel.onMoreClick(track) },
+                currentTrack = currentTrack,
+                controller = mediaController
+            )
         } else {
             // если нету лайкнутых
             Spacer(modifier = Modifier.height(48.dp))

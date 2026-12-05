@@ -35,7 +35,6 @@ internal class YtRepositoryImpl @Inject constructor(
         return@withContext try {
             val extractor = ServiceList.YouTube.suggestionExtractor
             val suggestions = extractor.suggestionList(query).map { decodeSuggestion(it) }
-            Log.d("TEST", "Suggestions search")
             suggestions.take(10) // берем 10 подсказок, приходит 14, но это как по мне много
         } catch (e: Exception) {
             Log.w("TEST", e.localizedMessage ?: "")

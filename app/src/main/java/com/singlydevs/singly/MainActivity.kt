@@ -22,8 +22,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.singlydevs.singly.ui.common.SearchBar
 import com.singlydevs.singly.ui.navigation.BottomNavBar
-import com.singlydevs.singly.ui.navigation.navigateTo
 import com.singlydevs.singly.ui.navigation.Screen
+import com.singlydevs.singly.ui.navigation.navigateTo
 import com.singlydevs.singly.ui.screeens.home.HomeScreen
 import com.singlydevs.singly.ui.screeens.library.LibraryScreen
 import com.singlydevs.singly.ui.screeens.profile.ProfileScreen
@@ -43,10 +43,23 @@ class MainActivity : ComponentActivity() {
             SinglyTheme {
                 val navController = rememberNavController()
                 val searchViewModel: SearchViewModel = hiltViewModel()
+                val currentDestination by searchViewModel.currentDestination.collectAsStateWithLifecycle()
+                val playerViewModel: PlayerViewModel = hiltViewModel()
+                playerViewModel.connect(this)
                 Scaffold(
+//                    floatingActionButton = {
+//                        val controller = playerViewModel.mediaController.collectAsStateWithLifecycle()
+//
+//                        controller.value?.let { currentController ->
+//                            MyMiniController(
+//                                modifier = Modifier.wrapContentWidth().padding(),
+//                                player = currentController,
+//                                onClick = { /* TODO: открывался экран текущего трека */ }
+//                            )
+//                        }
+//                    },
                     topBar = {
-                        val currentDestination by searchViewModel.currentDestination.collectAsStateWithLifecycle()
-                        if (currentDestination != Screen.Library && currentDestination != Screen.Profile) {
+                        if (currentDestination == Screen.Home || currentDestination == Screen.Search) {
                             val query by searchViewModel.searchQuery.collectAsStateWithLifecycle()
                             val isSearching by searchViewModel.isSearching.collectAsStateWithLifecycle()
                             SearchBar(
@@ -75,12 +88,11 @@ class MainActivity : ComponentActivity() {
                 ) { padding ->
                     val transitionDirection by searchViewModel.transitionDirection.collectAsStateWithLifecycle()
                     val animationSpec: FiniteAnimationSpec<IntOffset> = tween(300)
-                    val playerViewModel: PlayerViewModel = hiltViewModel()
-                    playerViewModel.connect(this)
                     NavHost(
                         navController = navController,
                         startDestination = Screen.Search.route,
                         modifier = Modifier.padding(padding),
+                        // Анимация перехода между экранами по нижней панели
 //                        enterTransition = {
 //                            slideIntoContainer(
 //                                towards = transitionDirection,

@@ -18,23 +18,23 @@ fun Modifier.fadingEdges(
     .drawWithContent {
         drawContent()
 
-        // Верхний fade
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Color.Black),
-                startY = 0f,
-                endY = top.toPx()
-            ),
-            blendMode = BlendMode.DstIn
-        )
+        val topPx = top.toPx()
+        val bottomPx = bottom.toPx()
 
-        // Нижний fade
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Black, Color.Transparent),
-                startY = size.height - bottom.toPx(),
-                endY = size.height
-            ),
-            blendMode = BlendMode.DstIn
-        )
+        if (size.height > topPx + bottomPx && size.height > 0f) {
+            val topFraction = (topPx / size.height).coerceIn(0f, 1f)
+            val bottomFraction = (1f - bottomPx / size.height).coerceIn(0f, 1f)
+
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    topFraction to Color.Black,
+                    bottomFraction to Color.Black,
+                    1f to Color.Transparent,
+                    startY = 0f,
+                    endY = size.height
+                ),
+                blendMode = BlendMode.DstIn
+            )
+        }
     }

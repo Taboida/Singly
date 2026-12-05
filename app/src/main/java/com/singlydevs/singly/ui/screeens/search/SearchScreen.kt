@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.singlydevs.singly.R
 import com.singlydevs.singly.ui.common.TrackItem
+import com.singlydevs.singly.ui.common.TracksList
 import com.singlydevs.singly.ui.common.fadingEdges
 import com.singlydevs.singly.ui.screeens.home.FilterBottomSheetContent
 import com.singlydevs.singly.viewmodels.PlayerViewModel
@@ -54,32 +55,6 @@ fun SearchScreen(
 ) {
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
-
-//    // TODO: удалить. Это чисто для теста
-//    LaunchedEffect(Unit) {
-//        repeat(10) {
-//            viewModel.getBestAudioUrl("https://youtu.be/eYqve4tL7Fw")
-////            delay((1000 + Random.nextInt(0, 200)).milliseconds)
-//        }
-//    }
-
-    // Временные моковые данные, чтобы сразу было видно как выглядит
-//    val tracks = remember {
-////        emptyList<Track>()
-//        listOf(
-//            Track("1", "Indila - Love Story (Official Music Video)", "Indila", "4:44"),
-//            Track("2", "Indila - Love Story (Lyrics)", "7clouds", "5:17"),
-//            Track("3", "Taylor Swift - Love Story", "Taylor Swift", "3:57"),
-//            Track("4", "Love Story  Originally sung by Andy Wil...", "Ali Alshafay", "3:26"),
-//            Track("5", "Taylor Swift - Love Story (Lyrics)", "Lost Panda", "3:55"),
-//            Track("6", "Taylor Swift - Love Story (Lyrics)", "Are U Happy", "8:16"),
-//            Track("7", "Indila - Love Story (Lyrics)", "DopeMusic and Audio Music", "5:17"),
-//            Track("8", "Taylor Swift - Love Story (Lyrics)", "7clouds", "3:55"),
-//            Track("9", "Indila - Love Story (Piano Cover)", "Atlantic Lights", "4:13"),
-//            Track("10", "Where Do I Begin - Love Story 1971", "OLD TAPES", "3:01"),
-//            Track("11", "LOVE STORY (Where Do I Begin?) - And...", "where do I", "3:01")
-//        )
-//    }
 
     Column(
         modifier = Modifier
@@ -164,26 +139,18 @@ fun SearchScreen(
                 } else {
                     // Список треков
                     val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
-                    LazyColumn(
+                    val controller by playerViewModel.mediaController.collectAsStateWithLifecycle()
+                    TracksList(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 6.dp)
                             .fadingEdges(),
-                        contentPadding = PaddingValues(vertical = 8.dp)
-                    ) {
-                        item {
-                            Spacer(modifier = Modifier.height(12.dp))
-                        }
-
-                        items(tracks) { track ->
-                            TrackItem(
-                                track = track,
-                                onClick = { playerViewModel.playAudio(track) },
-                                onMoreClick = { viewModel.onMoreClick(track) },
-                                isCurrentTrack = track == currentTrack
-                            )
-                        }
-                    }
+                        tracks = tracks,
+                        onItemClick = { track -> playerViewModel.playAudio(track) },
+                        onMoreClick = { track -> viewModel.onMoreClick(track) },
+                        currentTrack = currentTrack,
+                        controller = controller
+                    )
                 }
             } else {
                 // если запрос пуст

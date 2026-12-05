@@ -3,7 +3,6 @@ package com.singlydevs.singly.viewmodels
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,9 +17,9 @@ import com.singlydevs.singly.PlaybackService
 import com.singlydevs.singly.models.Track
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.measureTimedValue
 
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
@@ -28,14 +27,15 @@ class PlayerViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
-    private var mediaController: MediaController? = null
-
+    private val _mediaController = MutableStateFlow<MediaController?>(null)
+    val mediaController = _mediaController.asStateFlow()
+    val mediaMetadata = MutableStateFlow<MediaMetadata?>(null)
 //    private val _uiState = MutableStateFlow(PlayerUiState())
 //    val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
     // === Подключение к сервису ===
     fun connect(context: Context) {
-        if (mediaController != null) return
+        if (_mediaController.value != null) return
 
         val sessionToken = SessionToken(
             context,
@@ -44,16 +44,16 @@ class PlayerViewModel @Inject constructor(
 
         controllerFuture = MediaController.Builder(context, sessionToken).buildAsync()
         controllerFuture?.addListener({
-            mediaController = controllerFuture?.get()
-            mediaController?.addListener(playerListener)
+            _mediaController.value = controllerFuture?.get()
+            _mediaController.value?.addListener(playerListener)
             // можно сразу обновить uiState
         }, ContextCompat.getMainExecutor(context))
     }
 
     fun disconnect() {
-        mediaController?.removeListener(playerListener)
+        _mediaController.value?.removeListener(playerListener)
         if (controllerFuture != null) MediaController.releaseFuture(controllerFuture!!)
-        mediaController = null
+        _mediaController.value = null
         controllerFuture = null
     }
 
@@ -74,7 +74,7 @@ class PlayerViewModel @Inject constructor(
                 )
                 .build()
 
-            mediaController?.apply {
+            _mediaController.value?.apply {
                 setMediaItem(item)
                 prepare()
                 play()
@@ -83,13 +83,13 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun togglePlayPause() {
-        mediaController?.let {
+        _mediaController.value?.let {
             if (it.isPlaying) it.pause() else it.play()
         }
     }
 
     fun seekTo(positionMs: Long) {
-        mediaController?.seekTo(positionMs)
+        _mediaController.value?.seekTo(positionMs)
     }
 
     // Listener для обновления UI
@@ -100,6 +100,10 @@ class PlayerViewModel @Inject constructor(
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             // buffering, ready, ended...
+        }
+
+        override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+            this@PlayerViewModel.mediaMetadata.value = mediaMetadata
         }
 
         // можно слушать position через отдельный ticker / onEvents
