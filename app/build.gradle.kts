@@ -44,6 +44,9 @@ android {
 
 dependencies {
     implementation(project(":data"))
+
+    // palette
+    implementation(libs.androidx.palette.ktx)
     // media3 exoplayer
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)

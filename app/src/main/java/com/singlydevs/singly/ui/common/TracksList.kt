@@ -27,7 +27,7 @@ fun TracksList(
     Box(modifier = modifier) {
         LazyColumn(
             modifier = Modifier.matchParentSize(),
-            contentPadding = PaddingValues(top = 20.dp, bottom = 8.dp)
+            contentPadding = PaddingValues(top = 20.dp, bottom = 100.dp)
         ) {
             items(tracks, key = { it.ytVideoUrl }) { track ->
                 TrackItem(
@@ -47,7 +47,7 @@ fun TracksList(
                     .align(Alignment.BottomCenter) // Прижимаем вниз поверх списка
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .padding(horizontal = 6.dp, vertical = 8.dp)
             )
         }
     }
