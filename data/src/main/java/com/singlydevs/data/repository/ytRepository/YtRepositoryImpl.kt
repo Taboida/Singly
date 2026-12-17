@@ -1,4 +1,4 @@
-package com.singlydevs.data.repository
+package com.singlydevs.data.repository.ytRepository
 
 import android.util.Log
 import androidx.core.text.HtmlCompat
@@ -11,7 +11,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import javax.inject.Inject
 
 internal class YtRepositoryImpl @Inject constructor(
-    private val downloader: Downloader
+    private val downloader: Downloader // Downloader не нужен в репозитории?
 ) : YtRepository {
     override suspend fun getBestAudioUrl(youtubeUrl: String): String = withContext(Dispatchers.IO) {
         // Получаем экстрактор для YouTube и парсим страницу
@@ -44,7 +44,7 @@ internal class YtRepositoryImpl @Inject constructor(
     }
 
     override suspend fun searchVideos(query: String): List<StreamInfoItem> = withContext(Dispatchers.IO) {
-        val youtubeService = ServiceList.YouTube // или NewPipe.getService(0)
+        val youtubeService = ServiceList.YouTube
 
         // Фильтруем выдачу, чтобы искать только видео (без каналов и плейлистов)
         val searchQueryHandler = youtubeService.searchQHFactory.fromQuery(

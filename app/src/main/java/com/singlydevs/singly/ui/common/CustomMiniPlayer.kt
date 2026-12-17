@@ -4,18 +4,18 @@ import android.graphics.Bitmap
 import androidx.annotation.OptIn
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,9 +27,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -37,12 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.media3.common.Player
+import androidx.media3.common.util.Log
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.ui.compose.material3.buttons.NextButton
 import androidx.media3.ui.compose.material3.buttons.PlayPauseButton
-import androidx.media3.ui.compose.material3.buttons.PreviousButton
-import androidx.media3.ui.compose.material3.buttons.SeekBackButton
-import androidx.media3.ui.compose.material3.buttons.SeekForwardButton
 import androidx.media3.ui.compose.state.rememberCurrentMediaItemState
 import androidx.palette.graphics.Palette
 import coil3.compose.AsyncImage
@@ -58,6 +55,8 @@ import kotlinx.coroutines.withContext
 fun CustomMiniPlayer(
     player: Player,
     onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    isTrackLiked: Boolean,
     modifier: Modifier = Modifier
 ) {
     // Автоматически обновляется при смене трека!
@@ -70,7 +69,6 @@ fun CustomMiniPlayer(
         animationSpec = tween(durationMillis = 500),
         label = "colorAnimation"
     )
-
         Surface(
             onClick = onClick,
             shape = RoundedCornerShape(12.dp),
@@ -87,40 +85,74 @@ fun CustomMiniPlayer(
                 // Вычисляем цвет в фоновом потоке при получении Bitmap
                 LaunchedEffect(loadedBitmap) {
                     loadedBitmap?.let { bitmap ->
-                        val palette = withContext(Dispatchers.Default) {
-                            Palette.from(bitmap).generate()
+                        fun darkenColor(color: Color, factor: Float): Color = Color(
+                            red = color.red * factor,
+                            green = color.green * factor,
+                            blue = color.blue * factor,
+                            alpha = color.alpha
+                        )
+
+                        val extractedColor = withContext(Dispatchers.Default) {
+                            // Уменьшаем масштаб до 112px (по умолчанию в Palette) для скорости
+                            val palette = Palette.from(bitmap).generate()
+
+                            // Приоритет для мини-плеера:
+                            // 1. DarkMuted -> 2. Muted -> 3. DarkVibrant -> 4. Dominant -> дефолт
+                            val swatch = palette.dominantSwatch
+                                ?: palette.mutedSwatch
+                                ?: palette.darkVibrantSwatch
+                                ?: palette.dominantSwatch
+
+                            swatch?.rgb?.let { rgb ->
+                                // Приглушаем слишком яркий цвет (уменьшаем яркость на 35%)
+                                darkenColor(Color(rgb), factor = 0.7f)
+                            }
                         }
 
-//                    val intColor = palette.getDominantColor(android.graphics.Color.GRAY)
-                        val intColor = palette.getDarkVibrantColor(
-                            palette.getDarkMutedColor(
-                                ColorUtils.blendARGB(
-                                    palette.getDominantColor(android.graphics.Color.DKGRAY),
-                                    android.graphics.Color.BLACK,
-                                    0.3f
-                                )
-                            )
-                        )
-                        averageColor = Color(intColor)
+                        averageColor = extractedColor
+
+//                        val intColor = palette.getDarkVibrantColor(
+//                            palette.getDarkMutedColor(
+//                                ColorUtils.blendARGB(
+//                                    palette.getDominantColor(android.graphics.Color.DKGRAY),
+//                                    android.graphics.Color.BLACK,
+//                                    0.6f
+//                                )
+//                            )
+//                        )
+//                        averageColor = Color(intColor)
                     }
                 }
 
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(metadata.artworkUri)
-                        .allowHardware(false) // Обязательно для чтения пикселей!
-                        .build(),
-                    onSuccess = { state ->
-                        // Сохраняем Bitmap при успешной загрузке
-                        loadedBitmap = state.result.image.toBitmap()
-                    },
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                Card(
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                )
+//                        .border(border = BorderStroke(
+//                            width = 1.dp,
+//                            color = MaterialTheme.colorScheme.surfaceContainerHigh),
+//                            shape = RoundedCornerShape(8.dp)
+//                        )
+                        .size(44.dp),
+                    elevation = CardDefaults.cardElevation(6.dp)
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(metadata.artworkUri)
+                            .size(160)
+                            .allowHardware(false) // Обязательно для чтения пикселей!
+                            .build(),
+                        onSuccess = { state ->
+                            // Сохраняем Bitmap при успешной загрузке
+                            loadedBitmap = state.result.image.toBitmap()
+                            Log.d("TEST","${loadedBitmap?.width} x ${loadedBitmap?.height}")
+                        },
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                    )
+                }
 
+
+                val contentColor = if (backgroundColor.luminance() > 0.5f) Color.Black else Color.White
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -129,26 +161,31 @@ fun CustomMiniPlayer(
                     Text(
                         text = metadata.title?.toString().orEmpty(),
                         style = MaterialTheme.typography.titleSmall,
+                        color = contentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = metadata.artist?.toString().orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = contentColor.copy(alpha = 0.6f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
 
-                Icon(
-                    modifier = Modifier.clickable { /* TODO */ },
-                    painter = painterResource(R.drawable.outline_favorite),
-                    contentDescription = null
-                )
+                IconButton(
+                    onClick = onFavoriteClick,
+                ) {
+                    Icon(
+                        painter = painterResource(if (!isTrackLiked) R.drawable.outline_favorite else R.drawable.baseline_favorite),
+                        tint = contentColor,
+                        contentDescription = null
+                    )
+                }
 
                 // Готовая кнопка Play/Pause из media3-ui-compose-material3
-                PlayPauseButton(player = player)
+                PlayPauseButton(player = player, tint = contentColor)
             }
         }
 }
