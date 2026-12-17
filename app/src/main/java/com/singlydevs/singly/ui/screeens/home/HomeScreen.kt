@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -33,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -42,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.singlydevs.singly.R
-import com.singlydevs.singly.ui.common.TrackItem
+import com.singlydevs.singly.models.Track
 import com.singlydevs.singly.ui.common.TracksList
 import com.singlydevs.singly.ui.common.fadingEdges
 import com.singlydevs.singly.viewmodels.PlayerViewModel
@@ -115,21 +111,24 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        val context = LocalContext.current
         if (likedTracks.isNotEmpty()) {
             // Список треков
             val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
             val mediaController by playerViewModel.mediaController.collectAsStateWithLifecycle()
+            val isCurrentTrackLiked by playerViewModel.isCurrentTrackLiked.collectAsStateWithLifecycle(initialValue = false)
+
             TracksList(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 6.dp)
                     .fadingEdges(),
-                tracks = likedTracks,
+                tracks = likedTracks.map { with(it) { Track(title, artist, duration, thumbnailUrl, ytVideoUrl) } },
                 onItemClick = { track -> playerViewModel.playAudio(track) },
                 onMoreClick = { track -> searchViewModel.onMoreClick(track) },
                 currentTrack = currentTrack,
-                controller = mediaController
+                controller = mediaController,
+                onFavoriteClick = { track -> playerViewModel.changeFavoriteStatus(track) },
+                isCurrentTrackLiked = isCurrentTrackLiked
             )
         } else {
             // если нету лайкнутых

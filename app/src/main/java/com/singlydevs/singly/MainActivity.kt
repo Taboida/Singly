@@ -65,9 +65,7 @@ class MainActivity : ComponentActivity() {
                             SearchBar(
                                 query = query,
                                 onQueryChange = { searchViewModel.onQueryChanged(it) },
-                                onSearch = {
-                                    searchViewModel.search(it)
-                                },
+                                onSearch = { searchViewModel.search(it) },
                                 onClear = searchViewModel::onClearSearch,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -86,8 +84,8 @@ class MainActivity : ComponentActivity() {
                     },
                     bottomBar = { BottomNavBar(navController, searchViewModel) },
                 ) { padding ->
-                    val transitionDirection by searchViewModel.transitionDirection.collectAsStateWithLifecycle()
-                    val animationSpec: FiniteAnimationSpec<IntOffset> = tween(300)
+//                    val transitionDirection by searchViewModel.transitionDirection.collectAsStateWithLifecycle()
+//                    val animationSpec: FiniteAnimationSpec<IntOffset> = tween(300)
                     NavHost(
                         navController = navController,
                         startDestination = Screen.Search.route,

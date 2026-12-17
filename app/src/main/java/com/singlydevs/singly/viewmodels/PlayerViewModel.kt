@@ -3,6 +3,7 @@ package com.singlydevs.singly.viewmodels
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,18 +13,27 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
-import com.singlydevs.data.repository.YtRepository
+import com.singlydevs.data.repository.trackRepository.TrackRepository
+import com.singlydevs.data.repository.ytRepository.YtRepository
 import com.singlydevs.singly.PlaybackService
 import com.singlydevs.singly.models.Track
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
-    private val ytRepository: YtRepository
+    private val ytRepository: YtRepository,
+    private val trackRepository: TrackRepository
 ) : ViewModel() {
 
     private var controllerFuture: ListenableFuture<MediaController>? = null
@@ -61,6 +71,7 @@ class PlayerViewModel @Inject constructor(
 
     // === Управление воспроизведением ===
     fun playAudio(track: Track) {
+        Log.d("TEST","loading audio")
         currentTrack.value = track
         viewModelScope.launch {
             val item = MediaItem.Builder()
@@ -79,6 +90,7 @@ class PlayerViewModel @Inject constructor(
                 prepare()
                 play()
             }
+            Log.d("TEST","playing")
         }
     }
 
@@ -111,5 +123,31 @@ class PlayerViewModel @Inject constructor(
 
     override fun onCleared() {
         disconnect()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val isCurrentTrackLiked: StateFlow<Boolean> = currentTrack
+        .flatMapLatest { track ->
+            if (track == null) {
+                flowOf(false)
+            } else {
+                isTrackLiked(track)
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
+
+
+    private fun isTrackLiked(track: Track): Flow<Boolean> {
+        return trackRepository.isTrackLiked(track.toDatabaseEntity())
+    }
+
+    fun changeFavoriteStatus(track: Track) {
+        viewModelScope.launch {
+            trackRepository.addOrDeleteFromFavoritesTrack(track.toDatabaseEntity())
+        }
     }
 }

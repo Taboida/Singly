@@ -25,6 +25,9 @@ android {
 }
 
 dependencies {
+    // room
+    implementation(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler)
     // di
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)

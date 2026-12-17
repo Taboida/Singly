@@ -29,6 +29,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,33 +41,33 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.singlydevs.singly.R
-import com.singlydevs.singly.ui.common.TrackItem
 import com.singlydevs.singly.ui.common.TracksList
 import com.singlydevs.singly.ui.common.fadingEdges
 import com.singlydevs.singly.ui.screeens.home.FilterBottomSheetContent
 import com.singlydevs.singly.viewmodels.PlayerViewModel
 import com.singlydevs.singly.viewmodels.SearchViewModel
+import kotlinx.coroutines.flow.flowOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    viewModel: SearchViewModel,
+    searchViewModel: SearchViewModel,
     playerViewModel: PlayerViewModel
 ) {
-    val query by viewModel.searchQuery.collectAsStateWithLifecycle()
-    val tracks by viewModel.tracks.collectAsStateWithLifecycle()
+    val query by searchViewModel.searchQuery.collectAsStateWithLifecycle()
+    val tracks by searchViewModel.tracks.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 4.dp)
     ) {
-        val showFilterSheet by viewModel.showFilterSheet.collectAsState()
-        val selectedFilter by viewModel.selectedFilter.collectAsState()
+        val showFilterSheet by searchViewModel.showFilterSheet.collectAsState()
+        val selectedFilter by searchViewModel.selectedFilter.collectAsState()
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         if (showFilterSheet) {
             ModalBottomSheet(
-                onDismissRequest = { viewModel.closeFilterSheet() },
+                onDismissRequest = { searchViewModel.closeFilterSheet() },
                 sheetState = sheetState,
                 dragHandle = {
                     Box(
@@ -81,15 +82,15 @@ fun SearchScreen(
             ) {
                 FilterBottomSheetContent(
                     selectedFilter = selectedFilter,
-                    onFilterSelected = { viewModel.selectFilter(it) }
+                    onFilterSelected = { searchViewModel.selectFilter(it) }
                 )
             }
         }
 
 //        Spacer(modifier = Modifier.height(8.dp))
 
-        val isSearching by viewModel.isSearching.collectAsStateWithLifecycle()
-        val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+        val isSearching by searchViewModel.isSearching.collectAsStateWithLifecycle()
+        val suggestions by searchViewModel.suggestions.collectAsStateWithLifecycle()
         if (isSearching) {
             Spacer(modifier = Modifier.height(16.dp))
             // Список подсказок при поиске
@@ -101,9 +102,9 @@ fun SearchScreen(
                     // Подсказка
                     Row(
                         modifier = Modifier.fillMaxWidth().clickable {
-                            viewModel.onQueryChanged(suggestion)
-                            viewModel.clearSearchTxtFldFocus?.invoke()
-                            viewModel.search(suggestion)
+                            searchViewModel.onQueryChanged(suggestion)
+                            searchViewModel.clearSearchTxtFldFocus?.invoke()
+                            searchViewModel.search(suggestion)
                         },
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -127,7 +128,7 @@ fun SearchScreen(
             }
         } else {
             if (query.isNotBlank() && query.isNotEmpty()) {
-                val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+                val isLoading by searchViewModel.isLoading.collectAsStateWithLifecycle()
                 if (isLoading) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -139,7 +140,9 @@ fun SearchScreen(
                 } else {
                     // Список треков
                     val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
-                    val controller by playerViewModel.mediaController.collectAsStateWithLifecycle()
+                    val mediaController by playerViewModel.mediaController.collectAsStateWithLifecycle()
+                    val isCurrentTrackLiked by playerViewModel.isCurrentTrackLiked.collectAsStateWithLifecycle(initialValue = false)
+
                     TracksList(
                         modifier = Modifier
                             .fillMaxSize()
@@ -147,9 +150,11 @@ fun SearchScreen(
                             .fadingEdges(),
                         tracks = tracks,
                         onItemClick = { track -> playerViewModel.playAudio(track) },
-                        onMoreClick = { track -> viewModel.onMoreClick(track) },
+                        onMoreClick = { track -> searchViewModel.onMoreClick(track) },
                         currentTrack = currentTrack,
-                        controller = controller
+                        controller = mediaController,
+                        onFavoriteClick = { track -> playerViewModel.changeFavoriteStatus(track) },
+                        isCurrentTrackLiked = isCurrentTrackLiked
                     )
                 }
             } else {

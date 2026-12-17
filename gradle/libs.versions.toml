@@ -21,8 +21,13 @@ okhttp = "5.5.1"
 hiltAndroid = "2.60.1"
 hiltLifecycleViewmodelCompose = "1.4.0"
 paletteKtx = "1.1.0"
+# room
+room3Runtime = "3.0.3"
 
 [libraries]
+# room
+androidx-room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3Runtime" }
+androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3Runtime" }
 # palette
 androidx-palette-ktx = { module = "androidx.palette:palette-ktx", version.ref = "paletteKtx" }
 # media3 exoplayer

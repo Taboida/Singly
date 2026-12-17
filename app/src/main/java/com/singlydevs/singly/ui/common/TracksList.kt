@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
-import androidx.media3.ui.compose.material3.MiniController
 import com.singlydevs.singly.models.Track
 
 @Composable
@@ -21,6 +20,8 @@ fun TracksList(
     tracks: List<Track>,
     onItemClick: (Track) -> Unit,
     onMoreClick: (Track) -> Unit,
+    onFavoriteClick: (Track) -> Unit,
+    isCurrentTrackLiked: Boolean,
     currentTrack: Track?,
     controller: Player?
 ) {
@@ -43,6 +44,8 @@ fun TracksList(
             CustomMiniPlayer(
                 player = controller,
                 onClick = { /* TODO */ },
+                onFavoriteClick = { onFavoriteClick(currentTrack) },
+                isTrackLiked = isCurrentTrackLiked,
                 modifier = Modifier
                     .align(Alignment.BottomCenter) // Прижимаем вниз поверх списка
                     .fillMaxWidth()

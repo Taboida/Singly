@@ -3,7 +3,8 @@ package com.singlydevs.singly.viewmodels
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.singlydevs.data.repository.YtRepository
+import com.singlydevs.data.repository.trackRepository.TrackRepository
+import com.singlydevs.data.repository.ytRepository.YtRepository
 import com.singlydevs.singly.models.Track
 import com.singlydevs.singly.ui.common.formatDuration
 import com.singlydevs.singly.ui.navigation.Screen
@@ -33,7 +34,8 @@ enum class RecommendationFilter {
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val ytRepository: YtRepository
+    private val ytRepository: YtRepository,
+    private val trackRepository: TrackRepository
 ) : ViewModel() {
     val currentDestination: MutableStateFlow<Screen> = MutableStateFlow(Screen.Search)
     val transitionDirection = MutableStateFlow(AnimatedContentTransitionScope.SlideDirection.Left)
@@ -42,8 +44,15 @@ class SearchViewModel @Inject constructor(
     private val _tracks = MutableStateFlow<List<Track>>(emptyList())
     val tracks: StateFlow<List<Track>> = _tracks.asStateFlow()
 
-    private val _likedTracks = MutableStateFlow<List<Track>>(emptyList()) // TODO: реализовать
-    val likedTracks: StateFlow<List<Track>> = _likedTracks.asStateFlow()
+//    private val _likedTracks = trackRepository.getLikedTracks()
+//    val likedTracks: StateFlow<List<Track>> = _likedTracks
+
+    val likedTracks: StateFlow<List<com.singlydevs.data.datasource.room.entity.Track>> = trackRepository.getLikedTracks()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()

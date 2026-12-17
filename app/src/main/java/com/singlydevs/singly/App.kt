@@ -5,6 +5,7 @@ import dagger.hilt.android.HiltAndroidApp
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.downloader.Downloader
 import org.schabi.newpipe.extractor.localization.Localization
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -14,7 +15,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // TODO: определять что за язык в системе и его передавать
-        NewPipe.init(downloader, Localization("ru", "RU"))
+        val deviceLocale = Locale.getDefault()
+        NewPipe.init(downloader, Localization.fromLocale(deviceLocale))
     }
 }
