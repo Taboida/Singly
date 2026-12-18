@@ -59,7 +59,7 @@ fun TrackItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
+                .padding(start = 10.dp, end = 8.dp, top = 5.dp, bottom = 5.dp)
         ) {
             // Обложка
             Box(
@@ -81,6 +81,7 @@ fun TrackItem(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
+                    color = if (isCurrentTrack) MaterialTheme.colorScheme.primary else Color.Unspecified,
                     text = track.title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,

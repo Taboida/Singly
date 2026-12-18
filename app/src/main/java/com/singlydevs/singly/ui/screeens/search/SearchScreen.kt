@@ -146,7 +146,7 @@ fun SearchScreen(
                     TracksList(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 6.dp)
+                            .padding(end = 6.dp)
                             .fadingEdges(),
                         tracks = tracks,
                         onItemClick = { track -> playerViewModel.playAudio(track) },
