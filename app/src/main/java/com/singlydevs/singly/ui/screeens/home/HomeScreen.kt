@@ -120,7 +120,7 @@ fun HomeScreen(
             TracksList(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 6.dp)
+                    .padding(end = 6.dp)
                     .fadingEdges(),
                 tracks = likedTracks.map { with(it) { Track(title, artist, duration, thumbnailUrl, ytVideoUrl) } },
                 onItemClick = { track -> playerViewModel.playAudio(track) },
