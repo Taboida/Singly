@@ -23,12 +23,13 @@ fun TracksList(
     onFavoriteClick: (Track) -> Unit,
     isCurrentTrackLiked: Boolean,
     currentTrack: Track?,
-    controller: Player?
+    controller: Player?,
+    padding: PaddingValues = PaddingValues(top = 20.dp, bottom = 100.dp)
 ) {
     Box(modifier = modifier) {
         LazyColumn(
             modifier = Modifier.matchParentSize(),
-            contentPadding = PaddingValues(top = 20.dp, bottom = 100.dp)
+            contentPadding = padding
         ) {
             items(tracks, key = { it.ytVideoUrl }) { track ->
                 TrackItem(

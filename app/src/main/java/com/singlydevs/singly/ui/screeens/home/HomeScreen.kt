@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,7 +60,7 @@ fun HomeScreen(
             .padding(horizontal = 4.dp, vertical = 24.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -109,7 +110,7 @@ fun HomeScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+//        Spacer(modifier = Modifier.height(8.dp))
 
         if (likedTracks.isNotEmpty()) {
             // Список треков
@@ -128,7 +129,8 @@ fun HomeScreen(
                 currentTrack = currentTrack,
                 controller = mediaController,
                 onFavoriteClick = { track -> playerViewModel.changeFavoriteStatus(track) },
-                isCurrentTrackLiked = isCurrentTrackLiked
+                isCurrentTrackLiked = isCurrentTrackLiked,
+                padding = PaddingValues(top = 5.dp, bottom = 100.dp)
             )
         } else {
             // если нету лайкнутых

@@ -74,7 +74,7 @@ fun SearchBar(
             }
         },
         singleLine = true,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(12.dp),
         keyboardActions = KeyboardActions(
             onSearch = {
                 focusManager.clearFocus()
