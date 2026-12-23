@@ -56,7 +56,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     // newpipeextractor
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3") // для newpipeextractor
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5") // для newpipeextractor
     implementation(libs.newpipeextractor)
     // Hilt
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
