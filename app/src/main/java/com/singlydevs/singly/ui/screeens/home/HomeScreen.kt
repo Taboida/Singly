@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,7 +48,8 @@ import com.singlydevs.singly.viewmodels.SearchViewModel
 @Composable
 fun HomeScreen(
     searchViewModel: SearchViewModel,
-    playerViewModel: PlayerViewModel
+    playerViewModel: PlayerViewModel,
+    onMiniPlayerClick: () -> Unit
 ) {
     val likedTracks by searchViewModel.likedTracks.collectAsStateWithLifecycle()
     val isLoading by searchViewModel.isLoading.collectAsStateWithLifecycle() // можно в будущем обрабатывать
@@ -57,10 +57,10 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 4.dp, vertical = 24.dp)
+            .padding(horizontal = 4.dp, vertical = 12.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -117,20 +117,42 @@ fun HomeScreen(
             val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
             val mediaController by playerViewModel.mediaController.collectAsStateWithLifecycle()
             val isCurrentTrackLiked by playerViewModel.isCurrentTrackLiked.collectAsStateWithLifecycle(initialValue = false)
+            val averageColor by playerViewModel.averageColorDarken.collectAsStateWithLifecycle()
+            val currentTrackBitmap by playerViewModel.currentTrackBitmap.collectAsStateWithLifecycle()
 
             TracksList(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(end = 6.dp)
                     .fadingEdges(),
-                tracks = likedTracks.map { with(it) { Track(title, artist, duration, thumbnailUrl, ytVideoUrl) } },
+                tracks = likedTracks.map {
+                    with(it) {
+                        Track(
+                            title = title,
+                            artist = artist,
+                            duration = duration,
+                            smallestThumbnailUrl = smallestThumbnailUrl,
+                            ytVideoUrl = ytVideoUrl,
+                            bestThumbnailUrl = bestThumbnailUrl
+                        )
+                    }
+                },
                 onItemClick = { track -> playerViewModel.playAudio(track) },
                 onMoreClick = { track -> searchViewModel.onMoreClick(track) },
-                currentTrack = currentTrack,
-                controller = mediaController,
                 onFavoriteClick = { track -> playerViewModel.changeFavoriteStatus(track) },
                 isCurrentTrackLiked = isCurrentTrackLiked,
-                padding = PaddingValues(top = 5.dp, bottom = 100.dp)
+                currentTrack = currentTrack,
+                controller = mediaController,
+                onMiniPlayerClick = onMiniPlayerClick,
+                averageColor = averageColor,
+                onAverageColorChange = { averageColor, darkenColor, titleColor, bodyColor ->
+                    playerViewModel.averageColor.value = averageColor
+                    playerViewModel.averageColorDarken.value = darkenColor
+                    playerViewModel.titleColor.value = titleColor
+                    playerViewModel.bodyColor.value = bodyColor
+                },
+                currentTrackBitmap = currentTrackBitmap,
+                onCurrentTrackBitmapChange = { playerViewModel.currentTrackBitmap.value = it }
             )
         } else {
             // если нету лайкнутых

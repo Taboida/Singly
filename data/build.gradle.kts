@@ -2,6 +2,12 @@ plugins {
     alias(libs.plugins.android.library)
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
+    id("androidx.room")
+}
+
+room {
+    // Сюда Room будет сохранять файлы 1.json, 2.json и т.д. при сборке проекта
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {

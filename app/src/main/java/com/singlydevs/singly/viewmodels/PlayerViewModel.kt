@@ -2,8 +2,10 @@ package com.singlydevs.singly.viewmodels
 
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
+import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,6 +42,13 @@ class PlayerViewModel @Inject constructor(
     private val _mediaController = MutableStateFlow<MediaController?>(null)
     val mediaController = _mediaController.asStateFlow()
     val mediaMetadata = MutableStateFlow<MediaMetadata?>(null)
+
+    val averageColorDarken = MutableStateFlow<Color?>(null)
+    val averageColor = MutableStateFlow<Color?>(null)
+    val titleColor = MutableStateFlow<Color?>(null)
+    val bodyColor = MutableStateFlow<Color?>(null)
+
+    val currentTrackBitmap = MutableStateFlow<Bitmap?>(null)
 //    private val _uiState = MutableStateFlow(PlayerUiState())
 //    val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
@@ -80,7 +89,8 @@ class PlayerViewModel @Inject constructor(
                     MediaMetadata.Builder()
                         .setTitle(track.title)
                         .setArtist(track.artist)
-                        .setArtworkUri(Uri.parse(track.thumbnailUrl))
+                        .setDescription(track.bestThumbnailUrl) // нет, я не сошел с ума, просто так удобнее
+                        .setArtworkUri(Uri.parse(track.smallestThumbnailUrl))
                         .build()
                 )
                 .build()
