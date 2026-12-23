@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .statusBarsPadding()
-                                    .padding(start = 12.dp, end = 12.dp, top = 12.dp)
+                                    .padding(horizontal = 12.dp, vertical = 12.dp)
                                     .onFocusChanged { focusState ->
                                         val nowFocused = focusState.isFocused
                                         if (nowFocused && !isSearching) {

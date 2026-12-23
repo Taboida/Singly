@@ -94,20 +94,23 @@ fun SearchScreen(
             // Список подсказок при поиске
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 items(suggestions) { suggestion ->
                     // Подсказка
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            searchViewModel.onQueryChanged(suggestion)
-                            searchViewModel.clearSearchTxtFldFocus?.invoke()
-                            searchViewModel.search(suggestion)
-                        },
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                searchViewModel.onQueryChanged(suggestion)
+                                searchViewModel.clearSearchTxtFldFocus?.invoke()
+                                searchViewModel.search(suggestion)
+                            }
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            modifier = Modifier.fillMaxWidth(0.9f),
+                            modifier = Modifier.weight(1f),
                             text = suggestion,
                             color = Color.Gray,
                             fontSize = 18.sp,
@@ -115,13 +118,12 @@ fun SearchScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Icon(
-//                            modifier = Modifier.weight(1f),
                             imageVector = Icons.Default.Search,
                             contentDescription = null,
-                            tint = Color.Gray
+                            tint = Color.Gray,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
         } else {
@@ -157,7 +159,7 @@ fun SearchScreen(
                 }
             } else {
                 // если запрос пуст
-                Spacer(modifier = Modifier.fillMaxHeight(0.1f))
+                Spacer(modifier = Modifier.fillMaxHeight(0.2f))
                 Icon(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
