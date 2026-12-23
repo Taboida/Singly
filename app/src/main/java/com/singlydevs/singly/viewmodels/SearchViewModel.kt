@@ -106,7 +106,8 @@ class SearchViewModel @Inject constructor(
                     artist = it.uploaderName,
                     duration = it.duration.formatDuration(),
                     ytVideoUrl = it.url,
-                    thumbnailUrl = it.thumbnails.firstOrNull()?.url
+                    smallestThumbnailUrl = it.thumbnails.firstOrNull()?.url,
+                    bestThumbnailUrl = it.thumbnails.lastOrNull()?.url
                 )
             }
         }

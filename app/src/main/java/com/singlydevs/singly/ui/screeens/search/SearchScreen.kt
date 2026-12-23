@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -50,7 +49,8 @@ import com.singlydevs.singly.viewmodels.SearchViewModel
 @Composable
 fun SearchScreen(
     searchViewModel: SearchViewModel,
-    playerViewModel: PlayerViewModel
+    playerViewModel: PlayerViewModel,
+    onMiniPlayerClick: () -> Unit
 ) {
     val query by searchViewModel.searchQuery.collectAsStateWithLifecycle()
     val tracks by searchViewModel.tracks.collectAsStateWithLifecycle()
@@ -142,6 +142,8 @@ fun SearchScreen(
                     val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
                     val mediaController by playerViewModel.mediaController.collectAsStateWithLifecycle()
                     val isCurrentTrackLiked by playerViewModel.isCurrentTrackLiked.collectAsStateWithLifecycle(initialValue = false)
+                    val averageColor by playerViewModel.averageColorDarken.collectAsStateWithLifecycle()
+                    val currentTrackBitmap by playerViewModel.currentTrackBitmap.collectAsStateWithLifecycle()
 
                     TracksList(
                         modifier = Modifier
@@ -155,6 +157,16 @@ fun SearchScreen(
                         isCurrentTrackLiked = isCurrentTrackLiked,
                         currentTrack = currentTrack,
                         controller = mediaController,
+                        onMiniPlayerClick = onMiniPlayerClick,
+                        averageColor = averageColor,
+                        onAverageColorChange = { averageColor, darkenColor, titleColor, bodyColor ->
+                            playerViewModel.averageColor.value = averageColor
+                            playerViewModel.averageColorDarken.value = darkenColor
+                            playerViewModel.titleColor.value = titleColor
+                            playerViewModel.bodyColor.value = bodyColor
+                        },
+                        currentTrackBitmap = currentTrackBitmap,
+                        onCurrentTrackBitmapChange = { playerViewModel.currentTrackBitmap.value = it }
                     )
                 }
             } else {

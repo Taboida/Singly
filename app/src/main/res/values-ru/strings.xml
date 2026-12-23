@@ -10,4 +10,7 @@
     <string name="onlyNewTracks">Только новые треки</string>
     <string name="findYourMusic">Найдите свою музыку</string>
     <string name="inputTrackOrAuthor">Введите название трека или имя автора</string>
+    <string name="now_playing">Играет сейчас</string>
+    <string name="from_playlist">Из плейлиста</string>
+    <string name="from_search">Из поиска</string>
 </resources>

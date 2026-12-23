@@ -6,8 +6,17 @@ data class Track(
     val title: String,
     val artist: String,
     val duration: String,
-    val thumbnailUrl: String?,
-    val ytVideoUrl: String
+    val smallestThumbnailUrl: String?,
+    val bestThumbnailUrl: String?,
+    val ytVideoUrl: String,
+    val playlist: String? = null
 ) {
-    fun toDatabaseEntity() = Track(ytVideoUrl, title, artist, duration, thumbnailUrl)
+    fun toDatabaseEntity() = Track(
+        ytVideoUrl = ytVideoUrl,
+        title = title,
+        artist = artist,
+        duration = duration,
+        smallestThumbnailUrl = smallestThumbnailUrl,
+        bestThumbnailUrl = bestThumbnailUrl
+    )
 }
