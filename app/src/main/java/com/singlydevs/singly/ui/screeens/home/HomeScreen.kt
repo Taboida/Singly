@@ -145,11 +145,9 @@ fun HomeScreen(
                 controller = mediaController,
                 onMiniPlayerClick = onMiniPlayerClick,
                 averageColor = averageColor,
-                onAverageColorChange = { averageColor, darkenColor, titleColor, bodyColor ->
+                onAverageColorChange = { averageColor, darkenColor ->
                     playerViewModel.averageColor.value = averageColor
                     playerViewModel.averageColorDarken.value = darkenColor
-                    playerViewModel.titleColor.value = titleColor
-                    playerViewModel.bodyColor.value = bodyColor
                 },
                 currentTrackBitmap = currentTrackBitmap,
                 onCurrentTrackBitmapChange = { playerViewModel.currentTrackBitmap.value = it }

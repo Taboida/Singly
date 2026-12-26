@@ -52,7 +52,7 @@ fun CustomMiniPlayer(
     bitmap: Bitmap?,
     onBitmapChange: (Bitmap) -> Unit,
     averageColor: Color?,
-    onAverageColorChange: (Color, Color, Color, Color) -> Unit,
+    onAverageColorChange: (Color, Color) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Вычисляем цвет в фоновом потоке при получении Bitmap
@@ -66,8 +66,6 @@ fun CustomMiniPlayer(
             )
 
             var averageDarkenColor = Color.Unspecified
-            var titleColor = Color.Unspecified
-            var bodyColor = Color.Unspecified
             val averageColor = withContext(Dispatchers.Default) {
                 // Уменьшаем масштаб до 112px (по умолчанию в Palette) для скорости
                 val palette = Palette.from(bitmap).generate()
@@ -79,18 +77,14 @@ fun CustomMiniPlayer(
                     ?: palette.darkVibrantSwatch
                     ?: palette.dominantSwatch
 
-                // Готовый контрастный цвет для заголовка (с учётом прозрачности для читаемости):
-                titleColor = Color(swatch!!.titleTextColor)
-                bodyColor = Color(swatch.bodyTextColor)
-
-                swatch.rgb.let { rgb ->
+                swatch!!.rgb.let { rgb -> // TODO: вместо !! сделать fallback функцию без palette
                     averageDarkenColor = darkenColor(Color(rgb), factor = 0.7f)
                     // Приглушаем слишком яркий цвет (уменьшаем яркость на 35%)
                     Color(rgb)
                 }
             }
 
-            onAverageColorChange(averageColor, averageDarkenColor, titleColor, bodyColor)
+            onAverageColorChange(averageColor, averageDarkenColor)
         }
     }
 
