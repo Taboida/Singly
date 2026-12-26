@@ -1,4 +1,4 @@
-package com.singlydevs.data.repository.ytRepository
+package com.singlydevs.data.repository.remote.ytRepository
 
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 

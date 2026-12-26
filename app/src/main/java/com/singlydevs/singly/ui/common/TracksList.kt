@@ -28,7 +28,7 @@ fun TracksList(
     controller: Player?,
     onMiniPlayerClick: () -> Unit,
     averageColor: Color?,
-    onAverageColorChange: (Color, Color, Color, Color) -> Unit,
+    onAverageColorChange: (Color, Color) -> Unit,
     padding: PaddingValues = PaddingValues(top = 20.dp, bottom = 100.dp),
     currentTrackBitmap: Bitmap?,
     onCurrentTrackBitmapChange: (Bitmap) -> Unit

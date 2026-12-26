@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,12 +26,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -65,8 +62,6 @@ fun PlayerScreen(
     track: Track,
     player: Player,
     averageColor: Color?,
-    titleColor: Color?,
-    bodyColor: Color?,
     onCollapse: () -> Unit
 ) {
     Surface(
@@ -90,9 +85,7 @@ fun PlayerScreen(
                 modifier = Modifier.fillMaxSize().padding(12.dp)
             ) {
                 val spaceBetween = 24.dp
-                val contentColor = averageColor?.let {
-                    getContrastingContentColor(it)
-                } ?: MaterialTheme.colorScheme.onSurface
+                val contentColor = MaterialTheme.colorScheme.onSurface
 
                 Row(
                     modifier = Modifier.fillMaxWidth().statusBarsPadding(),
@@ -111,27 +104,15 @@ fun PlayerScreen(
                         )
                     }
 
-                    // Надпись откуда трек (плейлист, лайкнутые, либо из поиска)
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (track.playlist != null) R.string.from_playlist
-                                else R.string.from_search
-                            ),
-                            fontSize = if (track.playlist != null) 12.sp else 16.sp,
-                            color = contentColor,
-                        )
-
-                        if (track.playlist != null) {
-                            Text(
-                                text = track.playlist,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    // Надпись откуда трек: сохраненные (из избранных или моего плейлиста) либо из поиска
+                    Text(
+                        text = stringResource(
+                            if (track.playlists.isNotEmpty()) R.string.from_saved
+                            else R.string.from_search
+                        ),
+                        fontSize = 16.sp,
+                        color = contentColor.copy(alpha = 0.6f)
+                    )
 
                     // Три точки для доп. действий с треком
                     IconButton(

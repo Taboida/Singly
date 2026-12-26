@@ -3,6 +3,7 @@ plugins {
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
     id("androidx.room")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 room {
@@ -31,6 +32,8 @@ android {
 }
 
 dependencies {
+    // kotlinx serialization
+    implementation(libs.kotlinx.serialization.json)
     // room
     implementation(libs.androidx.room3.runtime)
     ksp(libs.androidx.room3.compiler)

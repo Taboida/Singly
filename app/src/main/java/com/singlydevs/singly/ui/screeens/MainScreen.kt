@@ -114,21 +114,18 @@ fun MainScreen() {
             ) {
                 val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
                 val averageColor by playerViewModel.averageColor.collectAsStateWithLifecycle()
-                val titleColor by playerViewModel.titleColor.collectAsStateWithLifecycle()
-                val bodyColor by playerViewModel.bodyColor.collectAsStateWithLifecycle()
-                currentTrack?.let {
+                currentTrack?.let { track ->
                     val controller by playerViewModel.mediaController.collectAsStateWithLifecycle()
-                    PlayerScreen(
-                        track = it,
-                        player = controller!!,
-                        averageColor = averageColor,
-                        titleColor = titleColor,
-                        bodyColor = bodyColor,
-                    ) { isPlayerExpanded = false }
-
-                    // Не забываем обрабатывать системную кнопку "Назад", когда плеер открыт
-                    BackHandler(enabled = isPlayerExpanded) {
-                        isPlayerExpanded = false
+                    SwipeablePlayerSheet(
+                        isVisible = isPlayerExpanded,
+                        onDismiss = { isPlayerExpanded = false }
+                    ) { animatedCollapse ->
+                        PlayerScreen(
+                            track = track,
+                            player = controller!!,
+                            averageColor = averageColor,
+                            onCollapse = animatedCollapse
+                        )
                     }
                 }
             }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -58,7 +59,7 @@ fun SearchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = 4.dp, vertical = 12.dp)
     ) {
         val showFilterSheet by searchViewModel.showFilterSheet.collectAsState()
         val selectedFilter by searchViewModel.selectedFilter.collectAsState()
@@ -95,34 +96,43 @@ fun SearchScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
             ) {
-                items(suggestions) { suggestion ->
-                    // Подсказка
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                searchViewModel.onQueryChanged(suggestion)
-                                searchViewModel.clearSearchTxtFldFocus?.invoke()
-                                searchViewModel.search(suggestion)
-                            }
-                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                    ) {
-                        Text(
-                            modifier = Modifier.weight(1f),
-                            text = suggestion,
-                            color = Color.Gray,
-                            fontSize = 18.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = null,
-                            tint = Color.Gray,
-                            modifier = Modifier.size(16.dp)
-                        )
+                if (suggestions.isEmpty()) {
+                    item {
+                        Column(Modifier.fillMaxHeight()) {
+                            Spacer(modifier = Modifier.padding(70.dp))
+                            LetsSearch()
+                        }
+                    }
+                } else {
+                    items(suggestions) { suggestion ->
+                        // Подсказка
+                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    searchViewModel.onQueryChanged(suggestion)
+                                    searchViewModel.clearSearchTxtFldFocus?.invoke()
+                                    searchViewModel.search(suggestion)
+                                }
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = suggestion,
+                                color = Color.Gray,
+                                fontSize = 18.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null,
+                                tint = Color.Gray,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -159,44 +169,47 @@ fun SearchScreen(
                         controller = mediaController,
                         onMiniPlayerClick = onMiniPlayerClick,
                         averageColor = averageColor,
-                        onAverageColorChange = { averageColor, darkenColor, titleColor, bodyColor ->
+                        onAverageColorChange = { averageColor, darkenColor ->
                             playerViewModel.averageColor.value = averageColor
                             playerViewModel.averageColorDarken.value = darkenColor
-                            playerViewModel.titleColor.value = titleColor
-                            playerViewModel.bodyColor.value = bodyColor
                         },
                         currentTrackBitmap = currentTrackBitmap,
                         onCurrentTrackBitmapChange = { playerViewModel.currentTrackBitmap.value = it }
                     )
                 }
             } else {
+                Spacer(modifier = Modifier.height(16.dp))
                 // если запрос пуст
-                Spacer(modifier = Modifier.fillMaxHeight(0.2f))
-                Icon(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .size(64.dp)
-                        .align(Alignment.CenterHorizontally),
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = Color.Gray
-                )
-                Spacer(modifier = Modifier.height(36.dp))
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.findYourMusic),
-                    textAlign = TextAlign.Center,
-                    fontSize = 20.sp
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = Color.Gray,
-                    text = stringResource(R.string.inputTrackOrAuthor),
-                    textAlign = TextAlign.Center,
-                    fontSize = 15.sp
-                )
+                Spacer(modifier = Modifier.height(140.dp))
+                LetsSearch()
             }
         }
     }
+}
+
+@Composable
+fun ColumnScope.LetsSearch() {
+    Icon(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .size(64.dp)
+            .align(Alignment.CenterHorizontally),
+        imageVector = Icons.Default.Search,
+        contentDescription = null,
+    )
+    Spacer(modifier = Modifier.height(36.dp))
+    Text(
+        modifier = Modifier.fillMaxWidth(),
+        text = stringResource(R.string.findYourMusic),
+        textAlign = TextAlign.Center,
+        fontSize = 20.sp
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(
+        modifier = Modifier.fillMaxWidth(),
+        color = Color.Gray,
+        text = stringResource(R.string.inputTrackOrAuthor),
+        textAlign = TextAlign.Center,
+        fontSize = 15.sp
+    )
 }

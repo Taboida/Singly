@@ -9,7 +9,7 @@ data class Track(
     val smallestThumbnailUrl: String?,
     val bestThumbnailUrl: String?,
     val ytVideoUrl: String,
-    val playlist: String? = null
+    val playlists: List<String>
 ) {
     fun toDatabaseEntity() = Track(
         ytVideoUrl = ytVideoUrl,
@@ -17,6 +17,7 @@ data class Track(
         artist = artist,
         duration = duration,
         smallestThumbnailUrl = smallestThumbnailUrl,
-        bestThumbnailUrl = bestThumbnailUrl
+        bestThumbnailUrl = bestThumbnailUrl,
+        playlists = playlists
     )
 }

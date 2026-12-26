@@ -15,8 +15,8 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
-import com.singlydevs.data.repository.trackRepository.TrackRepository
-import com.singlydevs.data.repository.ytRepository.YtRepository
+import com.singlydevs.data.repository.local.trackRepository.TrackRepository
+import com.singlydevs.data.repository.remote.ytRepository.YtRepository
 import com.singlydevs.singly.PlaybackService
 import com.singlydevs.singly.models.Track
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import org.schabi.newpipe.extractor.timeago.patterns.`is`
 import javax.inject.Inject
 
 @HiltViewModel
@@ -45,12 +46,12 @@ class PlayerViewModel @Inject constructor(
 
     val averageColorDarken = MutableStateFlow<Color?>(null)
     val averageColor = MutableStateFlow<Color?>(null)
-    val titleColor = MutableStateFlow<Color?>(null)
-    val bodyColor = MutableStateFlow<Color?>(null)
 
     val currentTrackBitmap = MutableStateFlow<Bitmap?>(null)
-//    private val _uiState = MutableStateFlow(PlayerUiState())
-//    val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
+
+    val currentTrackPosition = MutableStateFlow(0L)
+    val currentTrackDuration = MutableStateFlow(0L)
+    val isPlaying = MutableStateFlow(false)
 
     // === Подключение к сервису ===
     fun connect(context: Context) {
@@ -104,20 +105,16 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    fun togglePlayPause() {
-        _mediaController.value?.let {
-            if (it.isPlaying) it.pause() else it.play()
-        }
-    }
-
-    fun seekTo(positionMs: Long) {
-        _mediaController.value?.seekTo(positionMs)
-    }
-
     // Listener для обновления UI
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
 //            _uiState.update { it.copy(isPlaying = isPlaying) }
+            this@PlayerViewModel.isPlaying.value = isPlaying
+        }
+
+        override fun onEvents(player: Player, events: Player.Events) {
+            currentTrackDuration.value  = player.duration.coerceAtLeast(0L)
+            currentTrackPosition.value  = player.currentPosition.coerceAtLeast(0L)
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {

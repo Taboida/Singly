@@ -6,10 +6,10 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.singlydevs.data.datasource.net.OkHttpDownloader
 import com.singlydevs.data.datasource.room.AppDatabase
 import com.singlydevs.data.datasource.room.TrackDao
-import com.singlydevs.data.repository.trackRepository.TrackRepository
-import com.singlydevs.data.repository.trackRepository.TrackRepositoryImpl
-import com.singlydevs.data.repository.ytRepository.YtRepository
-import com.singlydevs.data.repository.ytRepository.YtRepositoryImpl
+import com.singlydevs.data.repository.local.trackRepository.TrackRepository
+import com.singlydevs.data.repository.local.trackRepository.TrackRepositoryImpl
+import com.singlydevs.data.repository.remote.ytRepository.YtRepository
+import com.singlydevs.data.repository.remote.ytRepository.YtRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
