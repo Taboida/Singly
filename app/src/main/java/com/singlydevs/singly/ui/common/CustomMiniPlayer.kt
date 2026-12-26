@@ -75,12 +75,14 @@ fun CustomMiniPlayer(
                 val swatch = palette.dominantSwatch
                     ?: palette.mutedSwatch
                     ?: palette.darkVibrantSwatch
-                    ?: palette.dominantSwatch
 
-                swatch!!.rgb.let { rgb -> // TODO: вместо !! сделать fallback функцию без palette
+                swatch?.rgb?.let { rgb -> // TODO: вместо !! сделать fallback функцию без palette
                     averageDarkenColor = darkenColor(Color(rgb), factor = 0.7f)
                     // Приглушаем слишком яркий цвет (уменьшаем яркость на 35%)
                     Color(rgb)
+                } ?: run {
+                    averageDarkenColor = Color.Gray
+                    Color.White.copy(alpha = 0.6f)
                 }
             }
 

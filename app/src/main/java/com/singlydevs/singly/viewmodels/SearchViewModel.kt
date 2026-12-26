@@ -3,8 +3,9 @@ package com.singlydevs.singly.viewmodels
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.singlydevs.data.repository.trackRepository.TrackRepository
-import com.singlydevs.data.repository.ytRepository.YtRepository
+import com.singlydevs.data.common.DefaultPlayLists
+import com.singlydevs.data.repository.local.trackRepository.TrackRepository
+import com.singlydevs.data.repository.remote.ytRepository.YtRepository
 import com.singlydevs.singly.models.Track
 import com.singlydevs.singly.ui.common.formatDuration
 import com.singlydevs.singly.ui.navigation.Screen
@@ -47,7 +48,7 @@ class SearchViewModel @Inject constructor(
 //    private val _likedTracks = trackRepository.getLikedTracks()
 //    val likedTracks: StateFlow<List<Track>> = _likedTracks
 
-    val likedTracks: StateFlow<List<com.singlydevs.data.datasource.room.entity.Track>> = trackRepository.getLikedTracks()
+    val myTracks: StateFlow<List<com.singlydevs.data.datasource.room.entity.Track>> = trackRepository.getLikedTracks()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -106,6 +107,7 @@ class SearchViewModel @Inject constructor(
                     artist = it.uploaderName,
                     duration = it.duration.formatDuration(),
                     ytVideoUrl = it.url,
+                    playlists = emptyList(),
                     smallestThumbnailUrl = it.thumbnails.firstOrNull()?.url,
                     bestThumbnailUrl = it.thumbnails.lastOrNull()?.url
                 )

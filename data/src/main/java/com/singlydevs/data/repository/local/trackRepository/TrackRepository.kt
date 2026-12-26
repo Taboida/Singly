@@ -1,4 +1,4 @@
-package com.singlydevs.data.repository.trackRepository
+package com.singlydevs.data.repository.local.trackRepository
 
 import com.singlydevs.data.datasource.room.entity.Track
 import kotlinx.coroutines.flow.Flow

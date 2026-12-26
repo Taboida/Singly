@@ -51,7 +51,7 @@ fun HomeScreen(
     playerViewModel: PlayerViewModel,
     onMiniPlayerClick: () -> Unit
 ) {
-    val likedTracks by searchViewModel.likedTracks.collectAsStateWithLifecycle()
+    val myTracks by searchViewModel.myTracks.collectAsStateWithLifecycle()
     val isLoading by searchViewModel.isLoading.collectAsStateWithLifecycle() // можно в будущем обрабатывать
 
     Column(
@@ -112,7 +112,7 @@ fun HomeScreen(
 
 //        Spacer(modifier = Modifier.height(8.dp))
 
-        if (likedTracks.isNotEmpty()) {
+        if (myTracks.isNotEmpty()) {
             // Список треков
             val currentTrack by playerViewModel.currentTrack.collectAsStateWithLifecycle()
             val mediaController by playerViewModel.mediaController.collectAsStateWithLifecycle()
@@ -125,7 +125,7 @@ fun HomeScreen(
                     .fillMaxSize()
                     .padding(end = 6.dp)
                     .fadingEdges(),
-                tracks = likedTracks.map {
+                tracks = myTracks.map {
                     with(it) {
                         Track(
                             title = title,
@@ -133,7 +133,8 @@ fun HomeScreen(
                             duration = duration,
                             smallestThumbnailUrl = smallestThumbnailUrl,
                             ytVideoUrl = ytVideoUrl,
-                            bestThumbnailUrl = bestThumbnailUrl
+                            bestThumbnailUrl = bestThumbnailUrl,
+                            playlists = playlists
                         )
                     }
                 },

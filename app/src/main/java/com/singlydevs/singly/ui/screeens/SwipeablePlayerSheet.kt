@@ -54,17 +54,7 @@ fun SwipeablePlayerSheet(
         animateClose()
     }
 
-    AnimatedVisibility(
-        visible = isVisible,
-        enter = slideInVertically(
-            initialOffsetY = { fullHeight -> fullHeight },
-            animationSpec = tween(durationMillis = 300)
-        ),
-        exit = slideOutVertically(
-            targetOffsetY = { fullHeight -> fullHeight },
-            animationSpec = tween(durationMillis = 250)
-        )
-    ) {
+
         val draggableState = rememberDraggableState { delta ->
             scope.launch {
                 // Тянем только вниз (не уходим выше 0)
@@ -96,6 +86,5 @@ fun SwipeablePlayerSheet(
         ) {
             content(animateClose)
         }
-    }
 }
 

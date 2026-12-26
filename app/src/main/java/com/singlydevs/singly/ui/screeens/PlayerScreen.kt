@@ -85,9 +85,7 @@ fun PlayerScreen(
                 modifier = Modifier.fillMaxSize().padding(12.dp)
             ) {
                 val spaceBetween = 24.dp
-                val contentColor = averageColor?.let {
-                    getContrastingContentColor(it)
-                } ?: MaterialTheme.colorScheme.onSurface
+                val contentColor = MaterialTheme.colorScheme.onSurface
 
                 Row(
                     modifier = Modifier.fillMaxWidth().statusBarsPadding(),
@@ -106,27 +104,15 @@ fun PlayerScreen(
                         )
                     }
 
-                    // Надпись откуда трек (плейлист, лайкнутые, либо из поиска)
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (track.playlist != null) R.string.from_playlist
-                                else R.string.from_search
-                            ),
-                            fontSize = if (track.playlist != null) 12.sp else 16.sp,
-                            color = contentColor,
-                        )
-
-                        if (track.playlist != null) {
-                            Text(
-                                text = track.playlist,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    // Надпись откуда трек: сохраненные (из избранных или моего плейлиста) либо из поиска
+                    Text(
+                        text = stringResource(
+                            if (track.playlists.isNotEmpty()) R.string.from_saved
+                            else R.string.from_search
+                        ),
+                        fontSize = 16.sp,
+                        color = contentColor.copy(alpha = 0.6f)
+                    )
 
                     // Три точки для доп. действий с треком
                     IconButton(
